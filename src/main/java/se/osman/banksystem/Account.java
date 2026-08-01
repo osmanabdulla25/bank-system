@@ -41,4 +41,7 @@ public abstract class Account {
     public List<Transaction> getTransactions() {
         return Collections.unmodifiableList(transactions);
     }
+
+    /** A short, human readable name of the account type, e.g. "Savings". */
+    public abstract String getTypeName();
 }
