@@ -75,4 +75,29 @@ public abstract class Account {
             throw new IllegalStateException("Account " + number + " is frozen");
         }
     }
+
+    /**
+     * Checks whether the given amount may be withdrawn right now.
+     *
+     * @throws InsufficientFundsException if the account cannot cover the amount
+     */
+    protected abstract void checkWithdrawal(BigDecimal amount) throws InsufficientFundsException;
+
+    /**
+     * Withdraws money from the account.
+     *
+     * @throws InsufficientFundsException if the account cannot cover the amount
+     */
+    public void withdraw(BigDecimal amount) throws InsufficientFundsException {
+        debit(TransactionType.WITHDRAWAL, amount, "Withdrawal");
+    }
+
+    void debit(TransactionType type, BigDecimal amount, String description)
+            throws InsufficientFundsException {
+        ensureActive();
+        BigDecimal value = normalize(amount);
+        checkWithdrawal(value);
+        balance = balance.subtract(value);
+        transactions.add(new Transaction(type, value, LocalDateTime.now(), description, balance));
+    }
 }
