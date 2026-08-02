@@ -44,4 +44,35 @@ public abstract class Account {
 
     /** A short, human readable name of the account type, e.g. "Savings". */
     public abstract String getTypeName();
+
+    /**
+     * Deposits money into the account.
+     *
+     * @throws IllegalArgumentException if the amount is not positive
+     */
+    public void deposit(BigDecimal amount) {
+        credit(TransactionType.DEPOSIT, amount, "Deposit");
+    }
+
+    void credit(TransactionType type, BigDecimal amount, String description) {
+        ensureActive();
+        BigDecimal value = normalize(amount);
+        balance = balance.add(value);
+        transactions.add(new Transaction(type, value, LocalDateTime.now(), description, balance));
+    }
+
+    /** Validates that an amount is positive and rounds it to whole öre. */
+    protected static BigDecimal normalize(BigDecimal amount) {
+        Objects.requireNonNull(amount, "amount");
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        return amount.setScale(2, RoundingMode.HALF_EVEN);
+    }
+
+    private void ensureActive() {
+        if (frozen) {
+            throw new IllegalStateException("Account " + number + " is frozen");
+        }
+    }
 }
