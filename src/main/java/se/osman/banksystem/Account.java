@@ -100,4 +100,35 @@ public abstract class Account {
         balance = balance.subtract(value);
         transactions.add(new Transaction(type, value, LocalDateTime.now(), description, balance));
     }
+
+    /**
+     * Undoes the most recent transaction. Used by {@link Bank} to roll back a
+     * half-finished transfer, so the history looks as if it never happened.
+     */
+    void revertLast() {
+        if (transactions.isEmpty()) {
+            throw new IllegalStateException("Nothing to revert on " + number);
+        }
+        Transaction last = transactions.remove(transactions.size() - 1);
+        balance = last.type().isDebit()
+                ? balance.add(last.amount())
+                : balance.subtract(last.amount());
+    }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+
+    public void freeze() {
+        frozen = true;
+    }
+
+    public void unfreeze() {
+        frozen = false;
+    }
+
+    @Override
+    public String toString() {
+        return getTypeName() + " " + number + " (" + owner.getName() + "): " + balance.toPlainString();
+    }
 }
