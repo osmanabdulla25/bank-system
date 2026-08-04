@@ -16,4 +16,13 @@ public final class InterestCalculator {
 
     private InterestCalculator() {
     }
+
+    /** Converts an annual nominal rate to the corresponding monthly rate. */
+    public static BigDecimal monthlyRate(BigDecimal annualRate) {
+        Objects.requireNonNull(annualRate, "annualRate");
+        if (annualRate.signum() < 0) {
+            throw new IllegalArgumentException("Interest rate must not be negative");
+        }
+        return annualRate.divide(MONTHS_PER_YEAR, PRECISION);
+    }
 }
