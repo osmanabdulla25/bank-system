@@ -25,4 +25,16 @@ public final class InterestCalculator {
         }
         return annualRate.divide(MONTHS_PER_YEAR, PRECISION);
     }
+
+    /**
+     * Interest earned on a balance during one month, rounded to öre.
+     * Negative balances earn no interest.
+     */
+    public static BigDecimal monthlyInterest(BigDecimal balance, BigDecimal annualRate) {
+        if (balance.signum() <= 0) {
+            return BigDecimal.ZERO.setScale(2);
+        }
+        return balance.multiply(monthlyRate(annualRate), PRECISION)
+                .setScale(2, RoundingMode.HALF_EVEN);
+    }
 }
