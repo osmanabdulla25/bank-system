@@ -57,4 +57,12 @@ public class SavingsAccount extends Account {
                 .filter(t -> YearMonth.from(t.timestamp()).equals(now))
                 .count();
     }
+
+    public BigDecimal getAnnualInterestRate() {
+        return annualInterestRate;
+    }
+
+    public int getMaxWithdrawalsPerMonth() {
+        return maxWithdrawalsPerMonth;
+    }
 }
