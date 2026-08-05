@@ -37,4 +37,16 @@ public final class InterestCalculator {
         return balance.multiply(monthlyRate(annualRate), PRECISION)
                 .setScale(2, RoundingMode.HALF_EVEN);
     }
+
+    /**
+     * Future value of a principal after the given number of months,
+     * compounded monthly: {@code P * (1 + r/12)^months}.
+     */
+    public static BigDecimal compound(BigDecimal principal, BigDecimal annualRate, int months) {
+        if (months < 0) {
+            throw new IllegalArgumentException("Months must not be negative");
+        }
+        BigDecimal factor = BigDecimal.ONE.add(monthlyRate(annualRate)).pow(months, PRECISION);
+        return principal.multiply(factor, PRECISION).setScale(2, RoundingMode.HALF_EVEN);
+    }
 }
