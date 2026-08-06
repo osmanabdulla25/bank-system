@@ -65,4 +65,17 @@ public class SavingsAccount extends Account {
     public int getMaxWithdrawalsPerMonth() {
         return maxWithdrawalsPerMonth;
     }
+
+    /**
+     * Books one month of interest on the current balance.
+     *
+     * @return the interest that was added (zero if nothing was added)
+     */
+    public BigDecimal applyMonthlyInterest() {
+        BigDecimal interest = InterestCalculator.monthlyInterest(getBalance(), annualInterestRate);
+        if (interest.signum() > 0) {
+            credit(TransactionType.INTEREST, interest, "Monthly interest");
+        }
+        return interest;
+    }
 }
