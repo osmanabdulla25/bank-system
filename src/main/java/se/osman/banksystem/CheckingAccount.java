@@ -39,4 +39,9 @@ public class CheckingAccount extends Account {
     public BigDecimal getOverdraftLimit() {
         return overdraftLimit;
     }
+
+    /** Returns {@code true} if the account currently uses its overdraft. */
+    public boolean isOverdrawn() {
+        return getBalance().signum() < 0;
+    }
 }
