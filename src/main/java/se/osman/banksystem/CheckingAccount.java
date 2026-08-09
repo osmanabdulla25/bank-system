@@ -35,4 +35,8 @@ public class CheckingAccount extends Account {
     public BigDecimal availableFunds() {
         return getBalance().add(overdraftLimit);
     }
+
+    public BigDecimal getOverdraftLimit() {
+        return overdraftLimit;
+    }
 }
