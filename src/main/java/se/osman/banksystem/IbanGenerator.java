@@ -27,4 +27,31 @@ public class IbanGenerator {
         }
         this.sequence = new AtomicLong(firstSerial);
     }
+
+    /** Computes the two IBAN check digits for a Swedish BBAN. */
+    static String checkDigits(String bban) {
+        int remainder = mod97(bban + COUNTRY_CODE + "00");
+        return String.format("%02d", 98 - remainder);
+    }
+
+    /** Returns {@code true} if the IBAN has the right shape and check digits. */
+    public static boolean isValid(String iban) {
+        if (iban == null) {
+            return false;
+        }
+        String compact = iban.replace(" ", "").toUpperCase();
+        if (compact.length() != LENGTH || !compact.startsWith(COUNTRY_CODE)
+                || !compact.substring(2).chars().allMatch(Character::isDigit)) {
+            return false;
+        }
+        return mod97(compact.substring(4) + compact.substring(0, 4)) == 1;
+    }
+
+    private static int mod97(String value) {
+        StringBuilder numeric = new StringBuilder();
+        for (char c : value.toCharArray()) {
+            numeric.append(Character.isLetter(c) ? String.valueOf(c - 'A' + 10) : String.valueOf(c));
+        }
+        return new BigInteger(numeric.toString()).mod(BigInteger.valueOf(97)).intValue();
+    }
 }
