@@ -54,4 +54,25 @@ public class IbanGenerator {
         }
         return new BigInteger(numeric.toString()).mod(BigInteger.valueOf(97)).intValue();
     }
+
+    /** Generates the next unique account number. */
+    public String next() {
+        String serial = String.format("%016d", sequence.getAndIncrement());
+        String accountNumber = serial + PersonalNumberValidator.luhnCheckDigit(serial);
+        String bban = BANK_CODE + accountNumber;
+        return COUNTRY_CODE + checkDigits(bban) + bban;
+    }
+
+    /** Formats an IBAN in groups of four for display, e.g. {@code SE45 9170 ...}. */
+    public static String format(String iban) {
+        String compact = iban.replace(" ", "");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < compact.length(); i += 4) {
+            if (i > 0) {
+                sb.append(' ');
+            }
+            sb.append(compact, i, Math.min(i + 4, compact.length()));
+        }
+        return sb.toString();
+    }
 }
