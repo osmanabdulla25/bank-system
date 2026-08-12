@@ -34,4 +34,29 @@ public class Bank {
     public String getName() {
         return name;
     }
+
+    /**
+     * Registers a new customer after validating the personal number.
+     *
+     * @throws IllegalArgumentException if the personal number is invalid or already registered
+     */
+    public synchronized Customer registerCustomer(String customerName, String personalNumber) {
+        String validated = PersonalNumberValidator.requireValid(personalNumber);
+        boolean exists = customers.values().stream()
+                .anyMatch(c -> c.getPersonalNumber().equals(validated));
+        if (exists) {
+            throw new IllegalArgumentException("A customer with personal number " + validated + " already exists");
+        }
+        Customer customer = new Customer(String.format("C%04d", nextCustomerId++), customerName, validated);
+        customers.put(customer.getId(), customer);
+        return customer;
+    }
+
+    public synchronized Customer findCustomer(String customerId) {
+        Customer customer = customers.get(customerId);
+        if (customer == null) {
+            throw new IllegalArgumentException("Unknown customer: " + customerId);
+        }
+        return customer;
+    }
 }
