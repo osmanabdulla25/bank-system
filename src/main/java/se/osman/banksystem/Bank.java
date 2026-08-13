@@ -59,4 +59,20 @@ public class Bank {
         }
         return customer;
     }
+
+    public synchronized SavingsAccount openSavingsAccount(String customerId) {
+        return openSavingsAccount(customerId, DEFAULT_SAVINGS_RATE);
+    }
+
+    public synchronized SavingsAccount openSavingsAccount(String customerId, BigDecimal annualRate) {
+        SavingsAccount account = new SavingsAccount(ibanGenerator.next(), findCustomer(customerId), annualRate);
+        accounts.put(account.getNumber(), account);
+        return account;
+    }
+
+    public synchronized CheckingAccount openCheckingAccount(String customerId, BigDecimal overdraftLimit) {
+        CheckingAccount account = new CheckingAccount(ibanGenerator.next(), findCustomer(customerId), overdraftLimit);
+        accounts.put(account.getNumber(), account);
+        return account;
+    }
 }
