@@ -75,4 +75,29 @@ public class Bank {
         accounts.put(account.getNumber(), account);
         return account;
     }
+
+    /**
+     * Looks up an open account. Spaces in the number are ignored so that
+     * formatted IBANs can be used directly.
+     *
+     * @throws AccountNotFoundException if no such account is open
+     */
+    public synchronized Account findAccount(String accountNumber) {
+        String key = accountNumber == null ? "" : accountNumber.replace(" ", "").toUpperCase();
+        Account account = accounts.get(key);
+        if (account == null) {
+            throw new AccountNotFoundException(accountNumber);
+        }
+        return account;
+    }
+
+    public synchronized List<Account> accountsFor(String customerId) {
+        List<Account> result = new ArrayList<>();
+        for (Account account : accounts.values()) {
+            if (account.getOwner().getId().equals(customerId)) {
+                result.add(account);
+            }
+        }
+        return result;
+    }
 }
