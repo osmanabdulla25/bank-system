@@ -133,4 +133,20 @@ public class Bank {
             throw e;
         }
     }
+
+    /**
+     * Closes an account. Only accounts with a zero balance can be closed.
+     */
+    public synchronized void closeAccount(String accountNumber) {
+        Account account = findAccount(accountNumber);
+        if (account.getBalance().signum() != 0) {
+            throw new IllegalStateException("Balance must be zero before closing, is "
+                    + account.getBalance().toPlainString());
+        }
+        accounts.remove(account.getNumber());
+    }
+
+    public synchronized void freezeAccount(String accountNumber) {
+        findAccount(accountNumber).freeze();
+    }
 }
