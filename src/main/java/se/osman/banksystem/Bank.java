@@ -100,4 +100,13 @@ public class Bank {
         }
         return result;
     }
+
+    public synchronized void deposit(String accountNumber, BigDecimal amount) {
+        findAccount(accountNumber).deposit(amount);
+    }
+
+    public synchronized void withdraw(String accountNumber, BigDecimal amount)
+            throws InsufficientFundsException {
+        findAccount(accountNumber).withdraw(amount);
+    }
 }
