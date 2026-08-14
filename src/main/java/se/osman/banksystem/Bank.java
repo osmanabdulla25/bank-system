@@ -109,4 +109,28 @@ public class Bank {
             throws InsufficientFundsException {
         findAccount(accountNumber).withdraw(amount);
     }
+
+    /**
+     * Moves money between two accounts. The operation is atomic: if the
+     * deposit on the receiving side fails, the withdrawal is rolled back and
+     * neither account is changed.
+     *
+     * @throws InsufficientFundsException if the source account cannot cover the amount
+     * @throws AccountNotFoundException   if either account does not exist
+     */
+    public synchronized void transfer(String fromNumber, String toNumber, BigDecimal amount)
+            throws InsufficientFundsException {
+        Account from = findAccount(fromNumber);
+        Account to = findAccount(toNumber);
+        if (from == to) {
+            throw new IllegalArgumentException("Cannot transfer to the same account");
+        }
+        from.debit(TransactionType.TRANSFER_OUT, amount, "Transfer to " + to.getNumber());
+        try {
+            to.credit(TransactionType.TRANSFER_IN, amount, "Transfer from " + from.getNumber());
+        } catch (RuntimeException e) {
+            from.revertLast();
+            throw e;
+        }
+    }
 }
