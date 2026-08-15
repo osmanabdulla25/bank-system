@@ -149,4 +149,26 @@ public class Bank {
     public synchronized void freezeAccount(String accountNumber) {
         findAccount(accountNumber).freeze();
     }
+
+    /**
+     * Books one month of interest on every savings account.
+     *
+     * @return the total interest paid out
+     */
+    public synchronized BigDecimal applyMonthlyInterest() {
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
+        for (Account account : accounts.values()) {
+            if (account instanceof SavingsAccount savings && !savings.isFrozen()) {
+                total = total.add(savings.applyMonthlyInterest());
+            }
+        }
+        return total;
+    }
+
+    /** Sum of all balances in the bank. */
+    public synchronized BigDecimal totalBalance() {
+        return accounts.values().stream()
+                .map(Account::getBalance)
+                .reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
+    }
 }
