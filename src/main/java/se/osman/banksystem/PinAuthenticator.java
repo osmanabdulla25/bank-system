@@ -29,4 +29,28 @@ public class PinAuthenticator {
             this.hash = hash;
         }
     }
+
+    /**
+     * Sets (or replaces) the PIN for an account and resets any lockout.
+     *
+     * @throws IllegalArgumentException if the PIN is not exactly four digits
+     */
+    public void setPin(String accountNumber, String pin) {
+        if (pin == null || !pin.matches("\\d{4}")) {
+            throw new IllegalArgumentException("PIN must be exactly four digits");
+        }
+        byte[] salt = new byte[16];
+        random.nextBytes(salt);
+        credentials.put(accountNumber, new Credential(salt, hash(salt, pin)));
+    }
+
+    private static String hash(byte[] salt, String pin) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            digest.update(salt);
+            return HexFormat.of().formatHex(digest.digest(pin.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
 }
