@@ -53,4 +53,26 @@ public class PinAuthenticator {
             throw new IllegalStateException("SHA-256 is not available", e);
         }
     }
+
+    /**
+     * Checks a PIN. A correct PIN resets the failure counter.
+     *
+     * @return {@code true} if the PIN was correct
+     * @throws IllegalStateException if the account is locked or has no PIN
+     */
+    public boolean authenticate(String accountNumber, String pin) {
+        Credential credential = credentials.get(accountNumber);
+        if (credential == null) {
+            throw new IllegalStateException("No PIN set for " + accountNumber);
+        }
+        if (credential.failedAttempts >= MAX_ATTEMPTS) {
+            throw new IllegalStateException("Account " + accountNumber + " is locked");
+        }
+        String candidate = hash(credential.salt, pin == null ? "" : pin);
+        boolean ok = MessageDigest.isEqual(
+                candidate.getBytes(StandardCharsets.UTF_8),
+                credential.hash.getBytes(StandardCharsets.UTF_8));
+        credential.failedAttempts = ok ? 0 : credential.failedAttempts + 1;
+        return ok;
+    }
 }
