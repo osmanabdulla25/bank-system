@@ -22,3 +22,25 @@ careful money handling with `BigDecimal` and testing without a test framework.
   locked after three wrong attempts
 - **Account statements** rendered as a formatted text table
 - `BigDecimal` for every amount - no floating point money
+
+## Requirements
+
+- JDK 21 or newer (`javac` and `java` on your `PATH`)
+
+## Build and run
+
+From the project root:
+
+```bash
+# compile
+javac -d out $(find src/main/java -name "*.java")
+
+# start the console app
+java -cp out se.osman.banksystem.BankApp
+```
+
+On Windows PowerShell you can compile with:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse src/main/java -Filter *.java).FullName
+```
