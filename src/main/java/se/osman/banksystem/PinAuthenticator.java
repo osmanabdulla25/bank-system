@@ -75,4 +75,22 @@ public class PinAuthenticator {
         credential.failedAttempts = ok ? 0 : credential.failedAttempts + 1;
         return ok;
     }
+
+    public boolean isLocked(String accountNumber) {
+        Credential credential = credentials.get(accountNumber);
+        return credential != null && credential.failedAttempts >= MAX_ATTEMPTS;
+    }
+
+    public int remainingAttempts(String accountNumber) {
+        Credential credential = credentials.get(accountNumber);
+        return credential == null ? 0 : Math.max(0, MAX_ATTEMPTS - credential.failedAttempts);
+    }
+
+    /** Lifts a lockout, e.g. after the customer has identified at the branch office. */
+    public void unlock(String accountNumber) {
+        Credential credential = credentials.get(accountNumber);
+        if (credential != null) {
+            credential.failedAttempts = 0;
+        }
+    }
 }
