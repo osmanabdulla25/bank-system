@@ -30,4 +30,30 @@ public class StatementPrinter {
                 + "Date:     " + LocalDate.now() + System.lineSeparator()
                 + "=".repeat(WIDTH) + System.lineSeparator();
     }
+
+    /** Builds the complete statement for the given account. */
+    public String print(Account account) {
+        StringBuilder sb = new StringBuilder(header(account));
+        sb.append(String.format(ROW_FORMAT, "Date", "Type", "Description", "Amount", "Balance"));
+        sb.append("-".repeat(WIDTH)).append(System.lineSeparator());
+        if (account.getTransactions().isEmpty()) {
+            sb.append("No transactions yet.").append(System.lineSeparator());
+        }
+        for (Transaction t : account.getTransactions()) {
+            BigDecimal signed = t.type().isDebit() ? t.amount().negate() : t.amount();
+            sb.append(String.format(ROW_FORMAT,
+                    t.timestamp().format(TIMESTAMP),
+                    t.type(),
+                    truncate(t.description(), 30),
+                    formatMoney(signed),
+                    formatMoney(t.balanceAfter())));
+        }
+        sb.append("-".repeat(WIDTH)).append(System.lineSeparator());
+        sb.append("Closing balance: ").append(formatMoney(account.getBalance())).append(System.lineSeparator());
+        return sb.toString();
+    }
+
+    private static String truncate(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max - 3) + "...";
+    }
 }
