@@ -41,4 +41,30 @@ public class BankApp {
     private String promptAccount(String label) {
         return prompt(label).replace(" ", "").toUpperCase();
     }
+
+    private void registerCustomer() {
+        String name = prompt("Full name");
+        String personalNumber = prompt("Personal number (YYMMDD-NNNN)");
+        Customer customer = bank.registerCustomer(name, personalNumber);
+        out.println("Registered " + customer);
+    }
+
+    private void openAccount() {
+        String customerId = prompt("Customer id");
+        String type = prompt("Account type (1 = savings, 2 = checking)");
+        Account account = switch (type) {
+            case "1" -> bank.openSavingsAccount(customerId);
+            case "2" -> bank.openCheckingAccount(customerId, promptAmount("Overdraft limit"));
+            default -> throw new IllegalArgumentException("Unknown account type: " + type);
+        };
+        while (true) {
+            try {
+                pins.setPin(account.getNumber(), prompt("Choose a 4-digit PIN"));
+                break;
+            } catch (IllegalArgumentException e) {
+                out.println(e.getMessage());
+            }
+        }
+        out.println("Opened " + account.getTypeName() + " account " + IbanGenerator.format(account.getNumber()));
+    }
 }
