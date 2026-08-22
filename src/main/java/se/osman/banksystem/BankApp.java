@@ -94,4 +94,15 @@ public class BankApp {
         bank.withdraw(number, promptAmount("Amount"));
         out.println("New balance: " + StatementPrinter.formatMoney(bank.findAccount(number).getBalance()));
     }
+
+    private void transfer() throws InsufficientFundsException {
+        String from = bank.findAccount(promptAccount("From account")).getNumber();
+        if (!authenticate(from)) {
+            return;
+        }
+        String to = promptAccount("To account");
+        BigDecimal amount = promptAmount("Amount");
+        bank.transfer(from, to, amount);
+        out.println("Transferred " + StatementPrinter.formatMoney(amount) + " to " + IbanGenerator.format(to));
+    }
 }
