@@ -105,4 +105,24 @@ public class BankApp {
         bank.transfer(from, to, amount);
         out.println("Transferred " + StatementPrinter.formatMoney(amount) + " to " + IbanGenerator.format(to));
     }
+
+    private void showStatement() {
+        Account account = bank.findAccount(promptAccount("Account number"));
+        if (authenticate(account.getNumber())) {
+            out.print(printer.print(account));
+        }
+    }
+
+    private void listAccounts() {
+        Customer customer = bank.findCustomer(prompt("Customer id"));
+        List<Account> accounts = bank.accountsFor(customer.getId());
+        if (accounts.isEmpty()) {
+            out.println(customer.getName() + " has no accounts.");
+        }
+        for (Account account : accounts) {
+            out.printf("  %-9s %s  %s%n", account.getTypeName(),
+                    IbanGenerator.format(account.getNumber()),
+                    StatementPrinter.formatMoney(account.getBalance()));
+        }
+    }
 }
