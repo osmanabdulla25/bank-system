@@ -67,4 +67,31 @@ public class BankApp {
         }
         out.println("Opened " + account.getTypeName() + " account " + IbanGenerator.format(account.getNumber()));
     }
+
+    private boolean authenticate(String accountNumber) {
+        try {
+            if (pins.authenticate(accountNumber, prompt("PIN"))) {
+                return true;
+            }
+            out.println("Wrong PIN. Attempts left: " + pins.remainingAttempts(accountNumber));
+        } catch (IllegalStateException e) {
+            out.println(e.getMessage());
+        }
+        return false;
+    }
+
+    private void deposit() {
+        String number = promptAccount("Account number");
+        bank.deposit(number, promptAmount("Amount"));
+        out.println("New balance: " + StatementPrinter.formatMoney(bank.findAccount(number).getBalance()));
+    }
+
+    private void withdraw() throws InsufficientFundsException {
+        String number = bank.findAccount(promptAccount("Account number")).getNumber();
+        if (!authenticate(number)) {
+            return;
+        }
+        bank.withdraw(number, promptAmount("Amount"));
+        out.println("New balance: " + StatementPrinter.formatMoney(bank.findAccount(number).getBalance()));
+    }
 }
