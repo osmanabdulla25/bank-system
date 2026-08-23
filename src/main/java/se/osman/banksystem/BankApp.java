@@ -125,4 +125,57 @@ public class BankApp {
                     StatementPrinter.formatMoney(account.getBalance()));
         }
     }
+
+    private void printMenu() {
+        out.println();
+        out.println("=== " + bank.getName() + " ===");
+        out.println("1. Register customer");
+        out.println("2. Open account");
+        out.println("3. Deposit");
+        out.println("4. Withdraw");
+        out.println("5. Transfer");
+        out.println("6. Show statement");
+        out.println("7. List customer accounts");
+        out.println("8. Apply monthly interest");
+        out.println("0. Exit");
+    }
+
+    /** Runs the menu loop until the user exits or input ends. */
+    public void run() {
+        boolean running = true;
+        while (running) {
+            printMenu();
+            out.print("> ");
+            if (!in.hasNextLine()) {
+                break;
+            }
+            String choice = in.nextLine().trim();
+            try {
+                switch (choice) {
+                    case "1" -> registerCustomer();
+                    case "2" -> openAccount();
+                    case "3" -> deposit();
+                    case "4" -> withdraw();
+                    case "5" -> transfer();
+                    case "6" -> showStatement();
+                    case "7" -> listAccounts();
+                    case "8" -> out.println("Interest paid: "
+                            + StatementPrinter.formatMoney(bank.applyMonthlyInterest()));
+                    case "0" -> running = false;
+                    default -> out.println("Unknown option: " + choice);
+                }
+            } catch (NoSuchElementException e) {
+                running = false;
+            } catch (InsufficientFundsException | RuntimeException e) {
+                out.println("Error: " + e.getMessage());
+            }
+        }
+        out.println("Goodbye!");
+    }
+
+    public static void main(String[] args) {
+        BankApp app = new BankApp(new Bank("Osman Bank"), new PinAuthenticator(),
+                new Scanner(System.in), System.out);
+        app.run();
+    }
 }
