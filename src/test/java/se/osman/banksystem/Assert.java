@@ -55,4 +55,24 @@ public final class Assert {
         }
         throw new AssertionError("expected " + expected.getSimpleName() + " to be thrown");
     }
+
+    /** Runs a single named test and records the result. */
+    public static void test(String name, TestBody body) {
+        try {
+            body.run();
+            passed++;
+            System.out.println("  PASS  " + name);
+        } catch (Throwable t) {
+            failed++;
+            System.out.println("  FAIL  " + name + " -> " + t.getMessage());
+        }
+    }
+
+    public static int passed() {
+        return passed;
+    }
+
+    public static int failed() {
+        return failed;
+    }
 }
