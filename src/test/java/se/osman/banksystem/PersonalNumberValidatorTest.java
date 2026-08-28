@@ -19,4 +19,15 @@ public class PersonalNumberValidatorTest {
         assertFalse(PersonalNumberValidator.isValid("abc"), "garbage");
         assertFalse(PersonalNumberValidator.isValid(null), "null");
     }
+
+    static void luhnCheckDigitMatchesKnownValue() {
+        assertEquals(4, PersonalNumberValidator.luhnCheckDigit("811228987"));
+        assertEquals(4, PersonalNumberValidator.luhnCheckDigit("640823323"));
+    }
+
+    static void run() {
+        Assert.test("accepts valid personal numbers", PersonalNumberValidatorTest::acceptsValidNumbersInAllFormats);
+        Assert.test("rejects invalid personal numbers", PersonalNumberValidatorTest::rejectsWrongCheckDigitAndBadDates);
+        Assert.test("Luhn check digit", PersonalNumberValidatorTest::luhnCheckDigitMatchesKnownValue);
+    }
 }
