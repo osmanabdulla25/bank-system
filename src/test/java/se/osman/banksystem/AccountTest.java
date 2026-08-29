@@ -18,4 +18,10 @@ public class AccountTest {
         assertEquals(1, account.getTransactions().size());
         assertEquals(TransactionType.DEPOSIT, account.getTransactions().get(0).type());
     }
+
+    static void rejectsNonPositiveAmounts() {
+        Account account = new CheckingAccount("SE02", ANNA, BigDecimal.ZERO);
+        assertThrows(IllegalArgumentException.class, () -> account.deposit(BigDecimal.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(new BigDecimal("-5")));
+    }
 }
