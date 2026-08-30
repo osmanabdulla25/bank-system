@@ -24,4 +24,13 @@ public class AccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.deposit(BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class, () -> account.withdraw(new BigDecimal("-5")));
     }
+
+    static void savingsCannotBeOverdrawn() {
+        Account account = new SavingsAccount("SE03", ANNA, new BigDecimal("0.02"));
+        account.deposit(new BigDecimal("100"));
+        InsufficientFundsException e = assertThrows(InsufficientFundsException.class,
+                () -> account.withdraw(new BigDecimal("100.01")));
+        assertMoney("100.00", e.getAvailable());
+        assertMoney("100.00", account.getBalance());
+    }
 }
