@@ -33,4 +33,13 @@ public class AccountTest {
         assertMoney("100.00", e.getAvailable());
         assertMoney("100.00", account.getBalance());
     }
+
+    static void checkingAllowsOverdraftUpToLimit() throws Exception {
+        CheckingAccount account = new CheckingAccount("SE04", ANNA, new BigDecimal("500"));
+        account.deposit(new BigDecimal("100"));
+        account.withdraw(new BigDecimal("600"));
+        assertMoney("-500.00", account.getBalance());
+        assertTrue(account.isOverdrawn(), "account should be overdrawn");
+        assertThrows(InsufficientFundsException.class, () -> account.withdraw(new BigDecimal("0.01")));
+    }
 }
