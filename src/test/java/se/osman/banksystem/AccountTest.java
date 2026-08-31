@@ -42,4 +42,21 @@ public class AccountTest {
         assertTrue(account.isOverdrawn(), "account should be overdrawn");
         assertThrows(InsufficientFundsException.class, () -> account.withdraw(new BigDecimal("0.01")));
     }
+
+    static void savingsLimitsWithdrawalsPerMonth() throws Exception {
+        Account account = new SavingsAccount("SE05", ANNA, new BigDecimal("0.02"), 2);
+        account.deposit(new BigDecimal("1000"));
+        account.withdraw(new BigDecimal("10"));
+        account.withdraw(new BigDecimal("10"));
+        assertThrows(IllegalStateException.class, () -> account.withdraw(new BigDecimal("10")));
+        assertMoney("980.00", account.getBalance());
+    }
+
+    static void run() {
+        Assert.test("deposit increases balance", AccountTest::depositIncreasesBalanceAndRecordsTransaction);
+        Assert.test("rejects non-positive amounts", AccountTest::rejectsNonPositiveAmounts);
+        Assert.test("savings cannot be overdrawn", AccountTest::savingsCannotBeOverdrawn);
+        Assert.test("checking overdraft limit", AccountTest::checkingAllowsOverdraftUpToLimit);
+        Assert.test("savings withdrawal limit", AccountTest::savingsLimitsWithdrawalsPerMonth);
+    }
 }
