@@ -16,4 +16,15 @@ public class IbanGeneratorTest {
         assertTrue(IbanGenerator.isValid(IbanGenerator.format(second)), "formatted should be valid");
         assertFalse(first.equals(second), "numbers should be unique");
     }
+
+    static void detectsTyposAndValidatesRealIban() {
+        assertTrue(IbanGenerator.isValid("SE45 5000 0000 0583 9825 7466"), "published example IBAN");
+        assertFalse(IbanGenerator.isValid("SE45 5000 0000 0583 9825 7467"), "changed last digit");
+        assertFalse(IbanGenerator.isValid("SE45"), "too short");
+    }
+
+    static void run() {
+        Assert.test("generated IBANs are valid", IbanGeneratorTest::generatedNumbersAreValidAndUnique);
+        Assert.test("IBAN validation catches typos", IbanGeneratorTest::detectsTyposAndValidatesRealIban);
+    }
 }
