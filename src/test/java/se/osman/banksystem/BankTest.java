@@ -21,4 +21,9 @@ public class BankTest {
         assertThrows(IllegalArgumentException.class, () -> bank.registerCustomer("Bo", "811228-9875"));
         assertThrows(IllegalArgumentException.class, () -> bank.registerCustomer("Copy", "811228-9874"));
     }
+
+    static void unknownAccountThrows() {
+        Bank bank = bankWithCustomer();
+        assertThrows(AccountNotFoundException.class, () -> bank.deposit("SE00000", BigDecimal.TEN));
+    }
 }
