@@ -26,4 +26,15 @@ public class BankTest {
         Bank bank = bankWithCustomer();
         assertThrows(AccountNotFoundException.class, () -> bank.deposit("SE00000", BigDecimal.TEN));
     }
+
+    static void transferMovesMoney() throws Exception {
+        Bank bank = bankWithCustomer();
+        Account from = bank.openCheckingAccount("C0001", BigDecimal.ZERO);
+        Account to = bank.openSavingsAccount("C0001");
+        bank.deposit(from.getNumber(), new BigDecimal("1000"));
+        bank.transfer(from.getNumber(), IbanGenerator.format(to.getNumber()), new BigDecimal("400"));
+        assertMoney("600", from.getBalance());
+        assertMoney("400", to.getBalance());
+        assertEquals(TransactionType.TRANSFER_IN, to.getTransactions().get(0).type());
+    }
 }
