@@ -37,4 +37,17 @@ public class BankTest {
         assertMoney("400", to.getBalance());
         assertEquals(TransactionType.TRANSFER_IN, to.getTransactions().get(0).type());
     }
+
+    static void failedTransferIsRolledBack() {
+        Bank bank = bankWithCustomer();
+        Account from = bank.openCheckingAccount("C0001", BigDecimal.ZERO);
+        Account to = bank.openSavingsAccount("C0001");
+        bank.deposit(from.getNumber(), new BigDecimal("1000"));
+        bank.freezeAccount(to.getNumber());
+        assertThrows(IllegalStateException.class,
+                () -> bank.transfer(from.getNumber(), to.getNumber(), new BigDecimal("400")));
+        assertMoney("1000", from.getBalance());
+        assertEquals(1, from.getTransactions().size());
+        assertMoney("0", to.getBalance());
+    }
 }
