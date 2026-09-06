@@ -50,4 +50,14 @@ public class BankTest {
         assertEquals(1, from.getTransactions().size());
         assertMoney("0", to.getBalance());
     }
+
+    static void closeAccountRequiresZeroBalance() throws Exception {
+        Bank bank = bankWithCustomer();
+        Account account = bank.openCheckingAccount("C0001", BigDecimal.ZERO);
+        bank.deposit(account.getNumber(), BigDecimal.TEN);
+        assertThrows(IllegalStateException.class, () -> bank.closeAccount(account.getNumber()));
+        bank.withdraw(account.getNumber(), BigDecimal.TEN);
+        bank.closeAccount(account.getNumber());
+        assertTrue(bank.accountsFor("C0001").isEmpty(), "account should be gone");
+    }
 }
