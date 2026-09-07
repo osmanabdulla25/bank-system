@@ -60,4 +60,27 @@ public class BankTest {
         bank.closeAccount(account.getNumber());
         assertTrue(bank.accountsFor("C0001").isEmpty(), "account should be gone");
     }
+
+    static void monthlyInterestIsPaidToSavingsOnly() {
+        Bank bank = bankWithCustomer();
+        Account savings = bank.openSavingsAccount("C0001", new BigDecimal("0.12"));
+        Account checking = bank.openCheckingAccount("C0001", BigDecimal.ZERO);
+        bank.deposit(savings.getNumber(), new BigDecimal("1000"));
+        bank.deposit(checking.getNumber(), new BigDecimal("1000"));
+        assertMoney("10.00", bank.applyMonthlyInterest());
+        assertMoney("1010.00", savings.getBalance());
+        assertMoney("1000.00", checking.getBalance());
+        String statement = new StatementPrinter().print(savings);
+        assertTrue(statement.contains("INTEREST"), "statement should list the interest");
+        assertTrue(statement.contains("1,010.00 SEK"), "statement should show closing balance");
+    }
+
+    static void run() {
+        Assert.test("register customer", BankTest::registerCustomerValidatesPersonalNumber);
+        Assert.test("unknown account", BankTest::unknownAccountThrows);
+        Assert.test("transfer moves money", BankTest::transferMovesMoney);
+        Assert.test("failed transfer is rolled back", BankTest::failedTransferIsRolledBack);
+        Assert.test("close account", BankTest::closeAccountRequiresZeroBalance);
+        Assert.test("monthly interest and statement", BankTest::monthlyInterestIsPaidToSavingsOnly);
+    }
 }
