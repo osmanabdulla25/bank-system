@@ -24,4 +24,24 @@ public class PinAuthenticatorTest {
         assertTrue(pins.isLocked("SE01"), "should be locked");
         assertThrows(IllegalStateException.class, () -> pins.authenticate("SE01", "1234"));
     }
+
+    static void successResetsCounterAndUnlockWorks() {
+        PinAuthenticator pins = new PinAuthenticator();
+        pins.setPin("SE01", "1234");
+        pins.authenticate("SE01", "0000");
+        assertEquals(2, pins.remainingAttempts("SE01"));
+        pins.authenticate("SE01", "1234");
+        assertEquals(3, pins.remainingAttempts("SE01"));
+        for (int i = 0; i < 3; i++) {
+            pins.authenticate("SE01", "0000");
+        }
+        pins.unlock("SE01");
+        assertTrue(pins.authenticate("SE01", "1234"), "unlocked account accepts PIN");
+    }
+
+    static void run() {
+        Assert.test("correct PIN authenticates", PinAuthenticatorTest::correctPinAuthenticates);
+        Assert.test("lockout after three failures", PinAuthenticatorTest::locksAfterThreeFailures);
+        Assert.test("success resets counter, unlock", PinAuthenticatorTest::successResetsCounterAndUnlockWorks);
+    }
 }
