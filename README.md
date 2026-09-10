@@ -76,3 +76,35 @@ New balance: 1,500.00 SEK
 
 Account numbers can be typed with or without spaces. Withdrawals, transfers
 and statements ask for the account's PIN.
+
+## Running the tests
+
+The tests use a small hand-written `Assert` helper instead of JUnit. `TestRunner`
+runs every test class and exits with status 1 if any test fails.
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out se.osman.banksystem.TestRunner
+```
+
+## Project structure
+
+```
+src/main/java/se/osman/banksystem/
+    Account.java                  abstract base class with balance and history
+    SavingsAccount.java           interest and monthly withdrawal limit
+    CheckingAccount.java          overdraft support
+    Bank.java                     customers, accounts, deposits and transfers
+    PersonalNumberValidator.java  Swedish personal number + Luhn check
+    IbanGenerator.java            account numbers with check digits
+    InterestCalculator.java       monthly compounding
+    PinAuthenticator.java         hashed PINs with lockout
+    StatementPrinter.java         formatted account statements
+    BankApp.java                  menu-based console app
+src/test/java/se/osman/banksystem/
+    Assert.java, TestRunner.java and one test class per component
+```
+
+## License
+
+Free to use for learning purposes.
